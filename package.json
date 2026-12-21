@@ -25,7 +25,8 @@
     "check:broadcast": "tsx scripts/check-broadcast.ts",
     "check:export": "tsx scripts/check-property-export.ts",
     "check:schedule": "tsx scripts/check-schedule.ts",
-    "check:intent": "tsx scripts/check-intent.ts"
+    "check:intent": "tsx scripts/check-intent.ts",
+    "crm:export-leads": "tsx scripts/export-leads-to-crm.ts"
   },
   "dependencies": {
     "drizzle-orm": "^0.45.2",
