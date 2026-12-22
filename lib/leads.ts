@@ -11,6 +11,7 @@ import {
 } from "./db/schema";
 import { newId, nextReference } from "./ids";
 import { notifyWebsiteEnquiry } from "./notify";
+import { forwardLeadInBackground } from "./crm-forward";
 
 // Shared lead-writing core. Both the public enquiry forms and the admin panel
 // come through here, so a lead created by a website visitor and one typed in by
@@ -236,6 +237,24 @@ export async function createLead(input: CreateLeadInput): Promise<{
       email: input.email ?? null,
       message: input.initialMessage ?? null,
       propertyName: property?.name ?? null,
+    });
+
+    // And into the agents' CRM (Twenty), signed; never blocks this capture.
+    forwardLeadInBackground({
+      reference,
+      name: input.name,
+      mobile: input.mobile,
+      email: input.email ?? null,
+      message: input.initialMessage ?? null,
+      interest: input.requirementType ?? null,
+      source: input.sourceKey ?? null,
+      property: property?.name ?? null,
+      location: input.preferredLocation ?? input.location ?? null,
+      landingPage: input.landingPage ?? null,
+      referrerUrl: input.referrerUrl ?? null,
+      utmSource: input.utmSource ?? null,
+      utmMedium: input.utmMedium ?? null,
+      utmCampaign: input.utmCampaign ?? null,
     });
   }
 
