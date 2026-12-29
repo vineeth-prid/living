@@ -58,6 +58,24 @@ async function latestLeadReference(): Promise<string | null> {
   return row?.reference ?? null;
 }
 
+/**
+ * Two enquiries landing together read the same latest reference. The second
+ * takes the next number rather than being turned away.
+ */
+async function insertWithReference(
+  row: (reference: string) => typeof leads.$inferInsert,
+): Promise<{ reference: string }> {
+  for (let attempt = 0; attempt < 20; attempt++) {
+    const [saved] = await db()
+      .insert(leads)
+      .values(row(nextReference("LEAD", await latestLeadReference())))
+      .onConflictDoNothing({ target: leads.reference })
+      .returning({ reference: leads.reference });
+    if (saved) return saved;
+  }
+  throw new Error("could not find a free lead reference");
+}
+
 /** Normalised to the last 10 digits so +91/0/spacing variants still match. */
 export const normaliseMobile = (mobile: string) =>
   mobile.replace(/\D/g, "").slice(-10);
@@ -124,46 +142,42 @@ export async function createLead(input: CreateLeadInput): Promise<{
   reference: string;
 }> {
   const id = newId();
-  const reference = nextReference("LEAD", await latestLeadReference());
-
-  await db()
-    .insert(leads)
-    .values({
-      id,
-      reference,
-      name: input.name,
-      mobile: input.mobile,
-      altMobile: input.altMobile ?? null,
-      email: input.email ?? null,
-      city: input.city ?? null,
-      location: input.location ?? null,
-      country: input.country ?? null,
-      typeKey: input.typeKey ?? null,
-      propertyKind: input.propertyKind ?? null,
-      requirementType: input.requirementType ?? null,
-      preferredLocation: input.preferredLocation ?? null,
-      budgetMin: input.budgetMin ?? null,
-      budgetMax: input.budgetMax ?? null,
-      bedrooms: input.bedrooms ?? null,
-      timeline: input.timeline ?? null,
-      purpose: input.purpose ?? null,
-      preferredContact: input.preferredContact ?? null,
-      sourceKey: input.sourceKey ?? null,
-      campaign: input.campaign ?? null,
-      utmSource: input.utmSource ?? null,
-      utmMedium: input.utmMedium ?? null,
-      utmCampaign: input.utmCampaign ?? null,
-      landingPage: input.landingPage ?? null,
-      referrerUrl: input.referrerUrl ?? null,
-      initialMessage: input.initialMessage ?? null,
-      assignedToId: input.assignedToId ?? null,
-      assignedAt: input.assignedToId ? new Date() : null,
-      assignedById: input.assignedToId ? (input.createdById ?? null) : null,
-      createdById: input.createdById ?? null,
-      // Rule 4: every lead starts with a lifecycle status.
-      status: "new",
-      priority: "warm",
-    });
+  const { reference } = await insertWithReference((reference) => ({
+    id,
+    reference,
+    name: input.name,
+    mobile: input.mobile,
+    altMobile: input.altMobile ?? null,
+    email: input.email ?? null,
+    city: input.city ?? null,
+    location: input.location ?? null,
+    country: input.country ?? null,
+    typeKey: input.typeKey ?? null,
+    propertyKind: input.propertyKind ?? null,
+    requirementType: input.requirementType ?? null,
+    preferredLocation: input.preferredLocation ?? null,
+    budgetMin: input.budgetMin ?? null,
+    budgetMax: input.budgetMax ?? null,
+    bedrooms: input.bedrooms ?? null,
+    timeline: input.timeline ?? null,
+    purpose: input.purpose ?? null,
+    preferredContact: input.preferredContact ?? null,
+    sourceKey: input.sourceKey ?? null,
+    campaign: input.campaign ?? null,
+    utmSource: input.utmSource ?? null,
+    utmMedium: input.utmMedium ?? null,
+    utmCampaign: input.utmCampaign ?? null,
+    landingPage: input.landingPage ?? null,
+    referrerUrl: input.referrerUrl ?? null,
+    initialMessage: input.initialMessage ?? null,
+    assignedToId: input.assignedToId ?? null,
+    assignedAt: input.assignedToId ? new Date() : null,
+    assignedById: input.assignedToId ? (input.createdById ?? null) : null,
+    createdById: input.createdById ?? null,
+    // Rule 4: every lead starts with a lifecycle status.
+    status: "new",
+    priority: "warm",
+  }));
 
   await recordActivity({
     leadId: id,

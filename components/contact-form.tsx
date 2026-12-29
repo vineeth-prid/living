@@ -1,11 +1,9 @@
 "use client";
 
-import { useActionState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Check } from "lucide-react";
 import { site } from "@/lib/site";
-import { submitEnquiry, type EnquiryState } from "@/app/actions/enquiry";
-import { attachAttribution } from "@/lib/attribution";
+import { EnquiryError, Honeypot, intoView, useEnquiry } from "@/components/enquiry-form";
 
 // Submissions now become CRM leads (§31) instead of opening a mail client.
 // The markup below is unchanged — same fields, same classes, same animation.
@@ -18,13 +16,8 @@ const interests = [
 ];
 
 export function ContactForm() {
-  const [state, submit] = useActionState<EnquiryState, FormData>(
-    submitEnquiry,
-    {},
-  );
+  const { state, pending, formProps } = useEnquiry();
   const sent = Boolean(state.ok);
-  // Attribution is stamped onto the payload as the form submits.
-  const formAction = (formData: FormData) => submit(attachAttribution(formData));
 
   const field =
     "mt-2 w-full rounded-[12px] border border-stone-300 bg-page px-4 py-3 text-ink outline-none transition focus:border-pine-500 focus:ring-[3px] focus:ring-pine-500/25";
@@ -36,6 +29,8 @@ export function ContactForm() {
         {sent ? (
           <motion.div
             key="done"
+            role="status"
+            ref={intoView}
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             className="flex flex-col items-start gap-4 py-8"
@@ -63,25 +58,12 @@ export function ContactForm() {
         ) : (
           <motion.form
             key="form"
-            action={formAction}
+            {...formProps}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             className="flex flex-col gap-5"
           >
-            {state.error && (
-              <p role="alert" className="rounded-[10px] bg-[#fbeceb] px-3 py-2 text-sm text-[var(--color-danger)]">
-                {state.error}
-              </p>
-            )}
-            {/* Honeypot — hidden from people, irresistible to bots. */}
-            <input
-              type="text"
-              name="company"
-              tabIndex={-1}
-              autoComplete="off"
-              aria-hidden="true"
-              className="absolute h-0 w-0 overflow-hidden opacity-0"
-            />
+            <Honeypot />
             <div className="grid gap-5 sm:grid-cols-2">
               <label className="block">
                 <span className={label}>Your name</span>
@@ -120,11 +102,13 @@ export function ContactForm() {
                 placeholder="Tell us a little about what you're looking for."
               />
             </label>
+            <EnquiryError message={state.error} />
             <button
               type="submit"
-              className="mt-1 inline-flex min-h-[48px] items-center justify-center rounded-[12px] bg-pine-600 px-6 py-3 font-medium text-stone-50 shadow-soft transition-all duration-200 hover:-translate-y-0.5 hover:bg-pine-700 hover:shadow-lift active:scale-[0.98]"
+              disabled={pending}
+              className="mt-1 inline-flex min-h-[48px] items-center justify-center rounded-[12px] bg-pine-600 px-6 py-3 font-medium text-stone-50 shadow-soft transition-all duration-200 hover:-translate-y-0.5 hover:bg-pine-700 hover:shadow-lift active:scale-[0.98] disabled:translate-y-0 disabled:bg-pine-600/60"
             >
-              Send message
+              {pending ? "Sending…" : "Send message"}
             </button>
             <p className="text-xs leading-relaxed text-muted">
               We reply within one business day. For anything urgent, WhatsApp or

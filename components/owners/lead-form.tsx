@@ -1,25 +1,15 @@
 "use client";
 
-import { startTransition, useActionState } from "react";
 import { Check } from "lucide-react";
-import { submitEnquiry, type EnquiryState } from "@/app/actions/enquiry";
-import { attachAttribution } from "@/lib/attribution";
+import { EnquiryError, Honeypot, intoView, useEnquiry } from "@/components/enquiry-form";
 import { site } from "@/lib/site";
 
 const field =
   "mt-2 w-full rounded-[12px] border border-stone-300 bg-page px-4 py-3 text-ink outline-none transition focus:border-pine-500 focus:ring-[3px] focus:ring-pine-500/25";
 
-// The form is taller than the thank-you, so on a phone the page would slide up
-// past it. Bring it into view as it appears.
-const intoView = (el: HTMLElement | null) =>
-  el?.scrollIntoView({ block: "center" });
-
 // Same path as ContactForm: saved here first, then forwarded to the CRM.
 export function OwnerLeadForm() {
-  const [state, submit, pending] = useActionState<EnquiryState, FormData>(
-    submitEnquiry,
-    {},
-  );
+  const { state, pending, formProps } = useEnquiry();
 
   return (
     <div className="rounded-hero bg-surface p-7 text-left shadow-float md:p-10">
@@ -44,33 +34,9 @@ export function OwnerLeadForm() {
           </p>
         </div>
       ) : (
-        // onSubmit rather than action: React clears a form after its action runs,
-        // which would throw away everything typed when the phone is mistyped.
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            const data = attachAttribution(new FormData(event.currentTarget));
-            startTransition(() => submit(data));
-          }}
-        >
+        <form {...formProps}>
           <h3 className="font-display text-3xl text-ink">Leave your number.</h3>
-          {state.error && (
-            <p
-              role="alert"
-              className="mt-5 rounded-[10px] bg-[#fbeceb] px-3 py-2 text-sm text-[var(--color-danger)]"
-            >
-              {state.error}
-            </p>
-          )}
-          {/* Honeypot: hidden from people, irresistible to bots. */}
-          <input
-            type="text"
-            name="company"
-            tabIndex={-1}
-            autoComplete="off"
-            aria-hidden="true"
-            className="absolute h-0 w-0 overflow-hidden opacity-0"
-          />
+          <Honeypot />
           <input type="hidden" name="interest" value="Building owner: free early access" />
           <div className="mt-6 flex flex-col gap-5">
             <label className="block">
@@ -85,6 +51,7 @@ export function OwnerLeadForm() {
               <span className="text-sm font-medium text-ink">Where is your building?</span>
               <input name="location" required maxLength={200} placeholder="Area in Ernakulam" className={field} />
             </label>
+            <EnquiryError message={state.error} />
             <button
               type="submit"
               disabled={pending}
