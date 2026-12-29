@@ -93,7 +93,22 @@ export const nav = [
       },
     ],
   },
-  { label: "Platform", href: "/platform" },
+  {
+    label: "Platform",
+    href: "/platform",
+    children: [
+      {
+        label: "Flats & associations",
+        href: "/platform",
+        blurb: "One app for residents, vendors and the committee.",
+      },
+      {
+        label: "Building owners",
+        href: "/platform/building-owners",
+        blurb: "Tasks, expenses and tenants in one place. Free early access.",
+      },
+    ],
+  },
   { label: "About Living", href: "/about" },
   { label: "Contact", href: "/contact" },
 ] as const;

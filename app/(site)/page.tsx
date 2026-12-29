@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Hero } from "@/components/home/hero";
 import { Services } from "@/components/home/services";
+import { PlatformTeaser } from "@/components/home/platform-teaser";
 import { Listings } from "@/components/property";
 import { CtaBand } from "@/components/cta";
 import { Reveal } from "@/components/motion";
@@ -58,47 +59,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Platform teaser */}
-      <section className="bg-surface section">
-        <div className="shell grid items-center gap-12 md:grid-cols-2 md:gap-14">
-          <Reveal>
-            <Eyebrow>The platform</Eyebrow>
-            <h2 className="mt-5 font-display text-ink display-lg">
-              The part that starts after you move in.
-            </h2>
-            <p className="mt-5 max-w-md text-lg leading-relaxed text-body">
-              Raise a complaint, book a plumber, pay maintenance, see where the
-              money went. One app for residents, vendors and the association —
-              so running a building stops being somebody&rsquo;s evening job.
-            </p>
-            <Link
-              href="/platform"
-              className="mt-8 inline-flex items-center gap-1.5 text-ui font-medium text-pine-700 hover:text-pine-800"
-            >
-              Explore the platform
-              <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
-            </Link>
-          </Reveal>
-          <Reveal delay={0.1}>
-            <div className="grid grid-cols-2 gap-4">
-              {[
-                ["94.2%", "Complaints closed within the promised window"],
-                ["15 yrs", "Building and handing over in Kerala"],
-                ["18", "NRI services, from documentation to a leaking tap"],
-                ["1", "App for residents, vendors and the association"],
-              ].map(([k, v]) => (
-                <div
-                  key={v}
-                  className="rounded-card border border-hairline bg-page p-6 shadow-soft"
-                >
-                  <p className="mono text-3xl text-pine-700">{k}</p>
-                  <p className="mt-2 text-sm leading-relaxed text-muted">{v}</p>
-                </div>
-              ))}
-            </div>
-          </Reveal>
-        </div>
-      </section>
+      <PlatformTeaser />
 
       <CtaBand />
 

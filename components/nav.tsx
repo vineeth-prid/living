@@ -60,7 +60,7 @@ export function SiteNav() {
   // contents are ivory; everywhere else contents are ink. Once scrolled — or
   // once a dropdown opens — the bar carries its own light background, so ink
   // is legible over whatever is behind it.
-  const darkHero = pathname === "/" || pathname === "/platform";
+  const darkHero = pathname === "/" || pathname.startsWith("/platform");
   const light = darkHero && !scrolled && !open && !menu;
 
   return (
@@ -213,7 +213,7 @@ export function SiteNav() {
         <div className="hidden md:block">
           <Button
             href="/contact"
-            variant={light ? "ghost" : "primary"}
+            variant={light ? "onMedia" : "primary"}
             className={
               light
                 ? "border-stone-50/50 text-stone-50 hover:border-stone-50 hover:text-stone-50"

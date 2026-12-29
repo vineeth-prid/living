@@ -32,6 +32,14 @@ export function SiteFooter() {
                   </Link>
                 </li>
               ))}
+              <li>
+                <Link
+                  href="/platform/building-owners"
+                  className="text-stone-300 transition-colors hover:text-stone-50"
+                >
+                  For building owners
+                </Link>
+              </li>
             </ul>
           </div>
 

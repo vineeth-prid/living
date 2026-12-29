@@ -6,8 +6,10 @@ import { useEffect, useState } from "react";
 // it marks the section currently in view.
 export function SectionNav({
   items,
+  className = "",
 }: {
   items: readonly { id: string; label: string }[];
+  className?: string;
 }) {
   const [active, setActive] = useState(items[0]?.id ?? "");
 
@@ -36,7 +38,7 @@ export function SectionNav({
   return (
     <nav
       aria-label="On this page"
-      className="sticky top-[68px] z-40 mx-auto -mt-7 w-max max-w-[calc(100vw-2rem)] md:top-[80px]"
+      className={`sticky top-[68px] z-40 mx-auto -mt-7 w-max max-w-[calc(100vw-2rem)] md:top-[80px] ${className}`}
     >
       <div className="flex gap-1 overflow-x-auto rounded-full border border-stone-50/15 bg-stone-950/40 p-1.5 backdrop-blur-[33px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {items.map((item) => {
