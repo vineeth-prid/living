@@ -26,6 +26,8 @@ const enquirySchema = z.object({
   message: z.string().trim().max(2000).optional(),
   interest: z.string().trim().max(120).optional(),
   propertyId: z.string().trim().max(200).optional(),
+  // Where the building is, asked on the building owners page.
+  location: z.string().trim().max(200).optional(),
   // Attribution, read from the page rather than typed by the visitor.
   landingPage: z.string().trim().max(500).optional(),
   referrerUrl: z.string().trim().max(500).optional(),
@@ -108,6 +110,7 @@ export async function submitEnquiry(
       email: input.email ?? null,
       initialMessage: input.message ?? null,
       requirementType: input.interest ?? null,
+      preferredLocation: input.location ?? null,
       sourceKey: propertyId ? "property_page" : "website",
       landingPage: input.landingPage ?? null,
       referrerUrl: input.referrerUrl ?? null,

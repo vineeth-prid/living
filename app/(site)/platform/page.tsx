@@ -14,7 +14,6 @@ import {
   Check,
   X,
   ArrowRight,
-  Zap,
 } from "lucide-react";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion";
 import { Button } from "@/components/ui";
@@ -31,6 +30,7 @@ import { SectionNav } from "@/components/platform/section-nav";
 import { Faq } from "@/components/platform/accordion";
 import { Marquee } from "@/components/platform/marquee";
 import { HeroTexture } from "@/components/platform/hero-bg";
+import { AudienceSwitch } from "@/components/platform/audience-switch";
 import { Countdown } from "@/components/platform/countdown";
 import { waLink, site } from "@/lib/site";
 
@@ -261,10 +261,7 @@ export default function PlatformPage() {
 
         <div className={`${shell} relative text-center`}>
           <Reveal>
-            <span className="inline-flex items-center gap-2 rounded-full border border-stone-50/15 bg-stone-50/[0.14] px-4 py-2 text-xs font-semibold text-stone-50 backdrop-blur-[33px]">
-              <Zap className="h-3.5 w-3.5 text-clay-300" strokeWidth={2} />
-              Now onboarding communities across Kochi
-            </span>
+            <AudienceSwitch current="communities" />
           </Reveal>
 
           <Reveal delay={0.08}>
