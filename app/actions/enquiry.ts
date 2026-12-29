@@ -10,8 +10,15 @@ import { hasDatabase } from "@/lib/db";
 // arriving here is untrusted: it is validated, length-capped, rate-limited, and
 // the property id is checked against the published set rather than believed.
 
+// For values the visitor didn't type: a long ad link must never cost us the lead.
+const clipped = (max: number) =>
+  z
+    .string()
+    .transform((value) => value.trim().slice(0, max))
+    .optional();
+
 const enquirySchema = z.object({
-  name: z.string().trim().min(2, "Please tell us your name.").max(120),
+  name: z.string().trim().min(2, "Please tell us your name.").max(120, "Please use a shorter name."),
   mobile: z
     .string()
     .trim()
@@ -19,23 +26,32 @@ const enquirySchema = z.object({
   email: z
     .string()
     .trim()
-    .max(200)
+    .max(200, "Please enter a valid email.")
     .email("Please enter a valid email.")
     .optional()
     .or(z.literal("").transform(() => undefined)),
-  message: z.string().trim().max(2000).optional(),
-  interest: z.string().trim().max(120).optional(),
+  message: z
+    .string()
+    .trim()
+    .max(2000, "Please shorten your message a little.")
+    .optional(),
+  interest: clipped(120),
   propertyId: z.string().trim().max(200).optional(),
   // Where the building is, asked on the building owners page.
-  location: z.string().trim().max(200).optional(),
+  location: z
+    .string()
+    .trim()
+    .max(200, "Please shorten the location.")
+    .optional(),
   // Attribution, read from the page rather than typed by the visitor.
-  landingPage: z.string().trim().max(500).optional(),
-  referrerUrl: z.string().trim().max(500).optional(),
-  utmSource: z.string().trim().max(120).optional(),
-  utmMedium: z.string().trim().max(120).optional(),
-  utmCampaign: z.string().trim().max(120).optional(),
-  // Honeypot: a real person never fills a hidden field.
-  company: z.string().max(0).optional(),
+  landingPage: clipped(500),
+  referrerUrl: clipped(500),
+  utmSource: clipped(120),
+  utmMedium: clipped(120),
+  utmCampaign: clipped(120),
+  // Honeypot. Browsers can fill hidden fields for real people, so a value here
+  // only flags the lead. It must never refuse one.
+  hp_check: z.string().optional(),
 });
 
 export type EnquiryState = {
@@ -78,9 +94,6 @@ export async function submitEnquiry(
   }
   const input = parsed.data;
 
-  // Silently accept honeypot hits: telling a bot it was caught teaches it.
-  if (input.company) return { ok: true };
-
   const h = await headers();
   const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
   if (rateLimited(ip)) {
@@ -103,12 +116,19 @@ export async function submitEnquiry(
       ? input.propertyId
       : undefined;
 
+  const message = [
+    input.hp_check && "[Possible spam: a hidden field was filled in]",
+    input.message,
+  ]
+    .filter(Boolean)
+    .join("\n");
+
   try {
     const { reference } = await createLead({
       name: input.name,
       mobile: input.mobile,
       email: input.email ?? null,
-      initialMessage: input.message ?? null,
+      initialMessage: message || null,
       requirementType: input.interest ?? null,
       preferredLocation: input.location ?? null,
       sourceKey: propertyId ? "property_page" : "website",

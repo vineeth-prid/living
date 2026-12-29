@@ -1,10 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
-import { useFormStatus } from "react-dom";
 import { Check } from "lucide-react";
-import { submitEnquiry, type EnquiryState } from "@/app/actions/enquiry";
-import { attachAttribution } from "@/lib/attribution";
+import { EnquiryError, Honeypot, intoView, useEnquiry } from "@/components/enquiry-form";
 
 // Public enquiry form on a property page. Visually part of the Living site —
 // same tokens, radii and shadows as the existing contact form — not the admin
@@ -13,8 +10,7 @@ import { attachAttribution } from "@/lib/attribution";
 const field =
   "mt-2 w-full rounded-[12px] border border-stone-300 bg-page px-4 py-3 text-ink outline-none transition focus:border-pine-500 focus:ring-[3px] focus:ring-pine-500/25";
 
-function Submit() {
-  const { pending } = useFormStatus();
+function Submit({ pending }: { pending: boolean }) {
   return (
     <button
       type="submit"
@@ -35,17 +31,15 @@ export function PropertyEnquiryForm({
   propertyName: string;
   propertyReference: string | null;
 }) {
-  const [state, submit] = useActionState<EnquiryState, FormData>(
-    submitEnquiry,
-    {},
-  );
-  // Attribution is stamped onto the payload as the form submits, so no effect
-  // and no hidden inputs are needed.
-  const formAction = (formData: FormData) => submit(attachAttribution(formData));
+  const { state, pending, formProps } = useEnquiry();
 
   if (state.ok) {
     return (
-      <div className="rounded-hero border border-hairline bg-surface p-8 shadow-soft">
+      <div
+        role="status"
+        ref={intoView}
+        className="rounded-hero border border-hairline bg-surface p-8 shadow-soft"
+      >
         <span className="flex h-12 w-12 items-center justify-center rounded-full bg-pine-50">
           <Check className="h-6 w-6 text-pine-600" strokeWidth={2} />
         </span>
@@ -67,7 +61,7 @@ export function PropertyEnquiryForm({
 
   return (
     <form
-      action={formAction}
+      {...formProps}
       className="rounded-hero border border-hairline bg-surface p-7 shadow-soft"
     >
       <h2 className="font-display text-2xl text-ink">
@@ -77,22 +71,8 @@ export function PropertyEnquiryForm({
         {propertyReference ? `Reference ${propertyReference}` : propertyName}
       </p>
 
-      {state.error && (
-        <p role="alert" className="mt-4 rounded-[10px] bg-[#fbeceb] px-3 py-2 text-sm text-[var(--color-danger)]">
-          {state.error}
-        </p>
-      )}
-
       <input type="hidden" name="propertyId" value={propertyId} />
-      {/* Honeypot — hidden from people, irresistible to bots. */}
-      <input
-        type="text"
-        name="company"
-        tabIndex={-1}
-        autoComplete="off"
-        aria-hidden="true"
-        className="absolute h-0 w-0 overflow-hidden opacity-0"
-      />
+      <Honeypot />
 
       <div className="mt-5 flex flex-col gap-4">
         <label className="block">
@@ -116,7 +96,8 @@ export function PropertyEnquiryForm({
             placeholder="I'd like to arrange a viewing."
           />
         </label>
-        <Submit />
+        <EnquiryError message={state.error} />
+        <Submit pending={pending} />
       </div>
     </form>
   );
