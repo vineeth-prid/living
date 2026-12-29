@@ -10,9 +10,9 @@ export const site = {
     "Living is a premium PropTech ecosystem by ITR Group — property sales, NRI concierge, and a complete platform for apartment communities across Ernakulam, Kochi and Kerala.",
   url: "https://livingbyitr.com",
   locale: "en_IN",
-  phone: "8089 00 55 00",
-  phoneRaw: "+918089005500",
-  whatsapp: "918089005500",
+  phone: "+91 9344 36 7324",
+  phoneRaw: "+919344367324",
+  whatsapp: "919344367324",
   email: "talktous@livingbyitr.com",
   address: {
     line: "Living, Kakkanad Head Office",
